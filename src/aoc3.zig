@@ -27,25 +27,14 @@ pub fn aoc3(init: std.process.Init, testdata: []const u8) !void {
     var cnt: usize = 0;
     for (0..n) |x| {
         for (0..m) |y| {
-            for (1..n) |dx| {
-                for (0..m) |dy| {
-                    if (dx + dy == 0) continue;
-                    if (dx > y) continue;
-                    if (dx > y + dy) continue;
-
+            for (1..std.mem.min(usize, &.{ y + 1, n - x })) |dx| {
+                for (0..std.mem.min(usize, &.{ n - dx - x, m - y })) |dy| {
                     const X: []const usize = &.{ x, x + dx, x + dx + dy, x + dy };
                     const Y: []const usize = &.{ y, y + dy, y + dy - dx, y - dx };
 
                     var good: bool = true;
-
                     for (0..4) |i| {
-                        const xx = X[i];
-                        const yy = Y[i];
-                        if ((xx >= n) or (yy >= m)) {
-                            good = false;
-                            continue;
-                        }
-                        if (lines.items[xx][yy] != '#') good = false;
+                        good &= lines.items[X[i]][Y[i]] == '#';
                     }
                     if (good) {
                         cnt += 1;
